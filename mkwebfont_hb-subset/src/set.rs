@@ -402,10 +402,12 @@ impl<'s, 'a, T> DoubleEndedIterator for IterImpl<'s, 'a, T> {
 /// # fn main() -> Result<(), Box<dyn std::error::Error>> {
 /// let mut subset = SubsetInput::new()?;
 /// let mut unicode_set = subset.unicode_set();
-/// // drop(unicode_set);                               // This needs to be called to delete unicode_set,
-/// # let font = FontFace::new(Blob::from_bytes(&[])?)?;
-/// let new_font = subset.subset_font(&font)?;  // otherwise this line would not compile as unicode_set is already
-///                                                     // holding a mutable reference to subset.
+/// unicode_set.insert('a');
+/// # let font = FontFace::new(Blob::from_file("tests/fonts/NotoSans.ttf")?)?;
+/// // With Drop on Set itself, we would need to call drop(unicode_set)
+/// // before borrowing subset again here.
+/// let new_font = subset.subset_font(&font)?;
+/// assert!(new_font.covered_codepoints()?.contains('a'));
 /// # Ok(())
 /// # }
 /// ```
